@@ -84,6 +84,13 @@ public class MGR_Shift : MonoBehaviour
 
     private int startCashCents;
     private float startRating;
+
+    // Persistent contract progress
+    private int[] shiftStars = new int[5];
+    private int bestResult;
+    private bool contractWon;
+    private bool hasShiftSnapshot;
+
     private bool emergencyUsed;
     private float emergencyTimer;
     private float previousTimeScale = 1f;
@@ -131,19 +138,41 @@ public class MGR_Shift : MonoBehaviour
 
     private void Start()
     {
-        bool newGame = MGR_Save.Instance == null || !MGR_Save.Instance.HasLoadedSave;
+        bool newGame = MGR_Save.Instance == null ||
+                       !MGR_Save.Instance.HasLoadedSave;
 
         if (newGame)
+        {
             ResetContractProgress();
+        }
+        else
+        {
+            MGR_Save.Instance.GetContractSaveData(
+                out int savedIndex,
+                out startCashCents,
+                out startRating,
+                out hasShiftSnapshot,
+                out shiftStars,
+                out bestResult,
+                out contractWon
+            );
 
-        if (PlayerPrefs.GetInt(PrefWon, 0) == 1)
+            ShiftIndex = Mathf.Clamp(
+                savedIndex, 0, ShiftCount - 1
+            );
+        }
+
+        if (contractWon)
         {
             CurrentPhase = Phase.FreePlay;
             OnShiftProgress?.Invoke(this);
             return;
         }
 
-        ShiftIndex = Mathf.Clamp(PlayerPrefs.GetInt(PrefShift, 0), 0, ShiftCount - 1);
+        ShiftIndex = Mathf.Clamp(
+            ShiftIndex, 0, ShiftCount - 1
+        );
+
         IsNewGameIntro = newGame && ShiftIndex == 0;
 
         EnterBriefing();
@@ -205,14 +234,12 @@ public class MGR_Shift : MonoBehaviour
         {
             startCashCents = MGR_Game.Instance.CurrentCash;
             startRating = MGR_Game.Instance.CurrentRating;
+
+            hasShiftSnapshot = true;
         }
 
-        PlayerPrefs.SetInt(PrefShift, ShiftIndex);
-        PlayerPrefs.Save();
-
-        // GDD R8: the game saves at the start of each shift.
-        if (MGR_Save.Instance != null)
-            MGR_Save.Instance.SaveGame();
+        // GDD R8: Save game and contract snapshot at shift start.
+        SaveContractProgress();
 
         IsNewGameIntro = false;
         CurrentPhase = Phase.Running;
@@ -266,6 +293,24 @@ public class MGR_Shift : MonoBehaviour
         OnShiftProgress?.Invoke(this);
     }
 
+    private void SaveContractProgress()
+    {
+        if (MGR_Save.Instance == null)
+            return;
+
+        MGR_Save.Instance.SetContractSaveData(
+            ShiftIndex,
+            startCashCents,
+            startRating,
+            hasShiftSnapshot,
+            shiftStars,
+            bestResult,
+            contractWon
+        );
+
+        MGR_Save.Instance.SaveGame();
+    }
+
     private void EndShift(EndReason reason)
     {
         float ratingEnd = MGR_Game.Instance != null
@@ -291,9 +336,8 @@ public class MGR_Shift : MonoBehaviour
                     stars = 3;
             }
 
-            string key = PrefStars + ShiftIndex;
-            PlayerPrefs.SetInt(key, Mathf.Max(PlayerPrefs.GetInt(key, 0), stars));
-            PlayerPrefs.Save();
+            shiftStars[ShiftIndex] = stars;
+            SaveContractProgress();
         }
 
         LastResult = new ShiftResult
@@ -329,8 +373,7 @@ public class MGR_Shift : MonoBehaviour
         }
 
         ShiftIndex++;
-        PlayerPrefs.SetInt(PrefShift, ShiftIndex);
-        PlayerPrefs.Save();
+        SaveContractProgress();
 
         EnterBriefing();
     }
@@ -340,10 +383,9 @@ public class MGR_Shift : MonoBehaviour
         if (CurrentPhase != Phase.Summary)
             return;
 
-        // Placeholder retry: cash and rating go back to the shift start.
         MGR_Game game = MGR_Game.Instance;
 
-        if (game != null)
+        if (game != null && hasShiftSnapshot)
         {
             game.LoadGameState(
                 startCashCents,
@@ -354,21 +396,21 @@ public class MGR_Shift : MonoBehaviour
             );
         }
 
+        SaveContractProgress();
         EnterBriefing();
     }
 
     private void WinContract()
     {
-        int total = TotalStars();
+        contractWon = true;
+        bestResult = TotalStars();
 
-        PlayerPrefs.SetInt(PrefWon, 1);
-        PlayerPrefs.SetInt(PrefBest, Mathf.Max(PlayerPrefs.GetInt(PrefBest, 0), total));
-        PlayerPrefs.Save();
+        SaveContractProgress();
 
-        CurrentPhase = Phase.Won;
-        PauseGame();
+        CurrentPhase = Phase.FreePlay;
 
         OnContractWon?.Invoke(this);
+        OnShiftProgress?.Invoke(this);
     }
 
     // Called by the contract won screen.
@@ -440,7 +482,14 @@ public class MGR_Shift : MonoBehaviour
 
     public int GetStars(int shiftIndex)
     {
-        return PlayerPrefs.GetInt(PrefStars + shiftIndex, 0);
+        if (shiftStars == null ||
+            shiftIndex < 0 ||
+            shiftIndex >= shiftStars.Length)
+        {
+            return 0;
+        }
+
+        return shiftStars[shiftIndex];
     }
 
     public int TotalStars()
@@ -526,10 +575,22 @@ public class MGR_Shift : MonoBehaviour
         Time.timeScale = previousTimeScale > 0f ? previousTimeScale : 1f;
     }
 
-    private static void ResetContractProgress()
+    private void ResetContractProgress()
     {
+        // Reset contract progress
+        ShiftIndex = 0;
+        startCashCents = 0;
+        startRating = 0f;
+        hasShiftSnapshot = false;
+
+        shiftStars = new int[5];
+        bestResult = 0;
+        contractWon = false;
+
+        // Clear legacy PlayerPrefs data
         PlayerPrefs.DeleteKey(PrefShift);
         PlayerPrefs.DeleteKey(PrefWon);
+        PlayerPrefs.DeleteKey(PrefBest);
 
         for (int i = 0; i < 10; i++)
             PlayerPrefs.DeleteKey(PrefStars + i);

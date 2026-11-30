@@ -31,7 +31,16 @@ public class DockBoxSaveData
 [Serializable]
 public class GameSaveData
 {
-    public int saveVersion = 1;
+    public int saveVersion = 2;
+
+    // Contract progress
+    public int shiftIndex;
+    public int shiftStartCashCents;
+    public float shiftStartRating;
+    public bool hasShiftSnapshot;
+    public int[] shiftStars = new int[5];
+    public int bestResult;
+    public bool contractWon;
 
     public int cash;
     public int xp;
@@ -62,7 +71,7 @@ public class GameSaveData
 
 public class MGR_Save : Manager<MGR_Save>
 {
-    private const int CurrentSaveVersion = 1;
+    private const int CurrentSaveVersion = 2;
 
     private string SavePath =>
     System.IO.Path.Combine(
@@ -83,6 +92,15 @@ public class MGR_Save : Manager<MGR_Save>
     private bool savedHasDockedTruckTransform;
     private Vector3 savedDockedTruckPosition;
     private Quaternion savedDockedTruckRotation = Quaternion.identity;
+
+    // Contract save data
+    private int savedShiftIndex;
+    private int savedShiftStartCashCents;
+    private float savedShiftStartRating;
+    private bool savedHasShiftSnapshot;
+    private int[] savedShiftStars = new int[5];
+    private int savedBestResult;
+    private bool savedContractWon;
 
     protected override void OnInitialise()
     {
@@ -130,6 +148,17 @@ public class MGR_Save : Manager<MGR_Save>
         data.tutorialInitialized = TutorialInitialized;
         data.tutorialStep = TutorialStep;
         data.hintsDone = HintsDone;
+
+        // Contract progress
+        data.shiftIndex = savedShiftIndex;
+        data.shiftStartCashCents = savedShiftStartCashCents;
+        data.shiftStartRating = savedShiftStartRating;
+        data.hasShiftSnapshot = savedHasShiftSnapshot;
+        data.shiftStars = savedShiftStars != null
+            ? (int[])savedShiftStars.Clone()
+            : new int[5];
+        data.bestResult = savedBestResult;
+        data.contractWon = savedContractWon;
 
         data.cash = MGR_Game.Instance.CurrentCash;
         data.xp = MGR_Game.Instance.CurrentXP;
@@ -194,6 +223,19 @@ public class MGR_Save : Manager<MGR_Save>
         savedHasDockedTruckTransform = data.hasDockedTruckTransform;
         savedDockedTruckPosition = data.dockedTruckPosition;
         savedDockedTruckRotation = data.dockedTruckRotation;
+
+        // Restore contract progress
+        savedShiftIndex = data.shiftIndex;
+        savedShiftStartCashCents = data.shiftStartCashCents;
+        savedShiftStartRating = data.shiftStartRating;
+        savedHasShiftSnapshot = data.hasShiftSnapshot;
+
+        savedShiftStars = data.shiftStars != null
+            ? (int[])data.shiftStars.Clone()
+            : new int[5];
+
+        savedBestResult = data.bestResult;
+        savedContractWon = data.contractWon;
 
         string json =
             JsonUtility.ToJson(
@@ -272,11 +314,10 @@ public class MGR_Save : Manager<MGR_Save>
                 );
             }
 
-            if (data.saveVersion != CurrentSaveVersion)
+            if (!MigrateSaveData(data))
             {
                 Debug.LogWarning(
-                    $"MGR_Save: Unsupported save version " +
-                    $"{data.saveVersion}. Expected {CurrentSaveVersion}."
+                    $"MGR_Save: Unable to migrate save version {data.saveVersion}."
                 );
 
                 return false;
@@ -333,6 +374,7 @@ public class MGR_Save : Manager<MGR_Save>
                 data.shelfContents
             );
 
+
             savedDockBoxes = data.dockBoxes != null
                 ? new List<DockBoxSaveData>(data.dockBoxes)
                 : new List<DockBoxSaveData>();
@@ -342,6 +384,19 @@ public class MGR_Save : Manager<MGR_Save>
             savedHasDockedTruckTransform = data.hasDockedTruckTransform;
             savedDockedTruckPosition = data.dockedTruckPosition;
             savedDockedTruckRotation = data.dockedTruckRotation;
+
+            // Restore contract progress
+            savedShiftIndex = data.shiftIndex;
+            savedShiftStartCashCents = data.shiftStartCashCents;
+            savedShiftStartRating = data.shiftStartRating;
+            savedHasShiftSnapshot = data.hasShiftSnapshot;
+
+            savedShiftStars = data.shiftStars != null
+                ? (int[])data.shiftStars.Clone()
+                : new int[5];
+
+            savedBestResult = data.bestResult;
+            savedContractWon = data.contractWon;
 
             TutorialInitialized = data.tutorialInitialized;
             TutorialStep = data.tutorialStep;
@@ -368,6 +423,101 @@ public class MGR_Save : Manager<MGR_Save>
         }
     }
 
+    private bool MigrateSaveData(GameSaveData data)
+    {
+        if (data == null)
+            return false;
+
+        // Already on the current version.
+        if (data.saveVersion == CurrentSaveVersion)
+        {
+            if (data.shiftStars == null)
+                data.shiftStars = new int[5];
+
+            return true;
+        }
+
+        // Migrate version 1 to version 2.
+        if (data.saveVersion == 1)
+        {
+            Debug.Log("MGR_Save: Migrating save from v1 to v2.");
+
+            // Start at shift 1 (index 0).
+            data.shiftIndex = 0;
+
+            // Preserve existing player cash and rating.
+            data.shiftStartCashCents = data.cash;
+            data.shiftStartRating = data.rating;
+            data.hasShiftSnapshot = false;
+
+            // Initialize contract progress.
+            data.shiftStars = new int[5];
+            data.bestResult = 0;
+            data.contractWon = false;
+
+            // Preserve existing tutorial information.
+            if (!data.tutorialInitialized)
+            {
+                data.tutorialInitialized = true;
+                data.tutorialStep = 4;
+                data.hintsDone = true;
+            }
+
+            // Preserve existing docked-truck information.
+            data.saveVersion = CurrentSaveVersion;
+
+            Debug.Log("MGR_Save: Migration to v2 successful.");
+
+            return true;
+        }
+
+        return false;
+    }
+
+    public void GetContractSaveData(
+    out int shiftIndex,
+    out int startCash,
+    out float startRating,
+    out bool hasSnapshot,
+    out int[] stars,
+    out int bestResult,
+    out bool contractWon)
+    {
+        shiftIndex = savedShiftIndex;
+        startCash = savedShiftStartCashCents;
+        startRating = savedShiftStartRating;
+        hasSnapshot = savedHasShiftSnapshot;
+
+        stars = savedShiftStars != null
+            ? (int[])savedShiftStars.Clone()
+            : new int[5];
+
+        bestResult = savedBestResult;
+        contractWon = savedContractWon;
+    }
+
+    public void SetContractSaveData(
+        int shiftIndex,
+        int startCash,
+        float startRating,
+        bool hasSnapshot,
+        int[] stars,
+        int bestResult,
+        bool contractWon)
+    {
+        savedShiftIndex = shiftIndex;
+        savedShiftStartCashCents = startCash;
+        savedShiftStartRating = startRating;
+        savedHasShiftSnapshot = hasSnapshot;
+
+        savedShiftStars = stars != null
+            ? (int[])stars.Clone()
+            : new int[5];
+
+        savedBestResult = bestResult;
+        savedContractWon = contractWon;
+    }
+
     public List<DockBoxSaveData> ConsumeSavedDockBoxes(
         out bool hasTruck,
         out bool hasTruckTransform,
@@ -390,6 +540,7 @@ public class MGR_Save : Manager<MGR_Save>
         savedDockedTruckRotation = Quaternion.identity;
         return result;
     }
+
     public bool HasValidSaveFile()
     {
         if (!System.IO.File.Exists(SavePath))
