@@ -14,11 +14,13 @@ public static class GameSettings
     public const float DefaultMusic = 0.8f;
     public const float DefaultSfx = 1f;
     public const bool DefaultBatterySaver = false;
+    public const bool DefaultVibration = true;
 
     private const string KeyMaster = "settings.master";
     private const string KeyMusic = "settings.music";
     private const string KeySfx = "settings.sfx";
     private const string KeyBatterySaver = "settings.batterySaver";
+    private const string KeyVibration = "settings.vibration";
 
     public static event Action OnChanged;
 
@@ -27,6 +29,7 @@ public static class GameSettings
     private static float music;
     private static float sfx;
     private static bool batterySaver;
+    private static bool vibration;
 
     public static float Master
     {
@@ -52,6 +55,18 @@ public static class GameSettings
         set { Load(); batterySaver = value; PlayerPrefs.SetInt(KeyBatterySaver, value ? 1 : 0); Apply(); }
     }
 
+    public static bool Vibration
+    {
+        get { Load(); return vibration; }
+        set
+        {
+            Load();
+            vibration = value;
+            PlayerPrefs.SetInt(KeyVibration, value ? 1 : 0);
+            Apply();
+        }
+    }
+
     public static int TargetFrameRate => BatterySaver ? 30 : 60;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -71,6 +86,7 @@ public static class GameSettings
         music = PlayerPrefs.GetFloat(KeyMusic, DefaultMusic);
         sfx = PlayerPrefs.GetFloat(KeySfx, DefaultSfx);
         batterySaver = PlayerPrefs.GetInt(KeyBatterySaver, DefaultBatterySaver ? 1 : 0) == 1;
+        vibration = PlayerPrefs.GetInt(KeyVibration, DefaultVibration ? 1 : 0) == 1;
         loaded = true;
     }
 
@@ -89,10 +105,12 @@ public static class GameSettings
         music = DefaultMusic;
         sfx = DefaultSfx;
         batterySaver = DefaultBatterySaver;
+        vibration = DefaultVibration;
         PlayerPrefs.SetFloat(KeyMaster, master);
         PlayerPrefs.SetFloat(KeyMusic, music);
         PlayerPrefs.SetFloat(KeySfx, sfx);
         PlayerPrefs.SetInt(KeyBatterySaver, batterySaver ? 1 : 0);
+        PlayerPrefs.SetInt(KeyVibration, vibration ? 1 : 0);
         Apply();
     }
 

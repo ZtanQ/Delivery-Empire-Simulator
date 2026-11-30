@@ -271,6 +271,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9febe31eaf16d604da9608d3a76a283d, type: 2}
   - {fileID: 11400000, guid: b6f81307e9ef3bd4988f5d5824570fea, type: 2}
   stockedProductChance: 0.7
+  firstOrderDelayNewPlayer: 2
+  firstOrderMaxWait: 90
 --- !u!4 &196957353
 Transform:
   m_ObjectHideFlags: 0
@@ -319,6 +321,7 @@ MonoBehaviour:
   startingRiderCount: 1
   stage0MaximumRiders: 1
   stage1MaximumRiders: 3
+  minOrderVisibleSeconds: 4
   normalDeliveryTime: 45
   deliveryTimeoutMultiplier: 2
 --- !u!4 &201096773
@@ -423,10 +426,23 @@ MonoBehaviour:
   uiOpenClip: {fileID: 8300000, guid: fa1d69ce2a3cba94a8cc82151dd24f36, type: 3}
   uiCloseClip: {fileID: 8300000, guid: 24c57d86f1171714bb43c5b6e48c68d4, type: 3}
   uiTapClip: {fileID: 8300000, guid: 5edc1f4a22ebfaa4ab9a708a83160dd1, type: 3}
+  levelUpClip: {fileID: 0}
   ambientLoopClip: {fileID: 8300000, guid: 76b5e467e923abe489c0bfcaaec5ffdc, type: 3}
   menuMusicClip: {fileID: 8300000, guid: 3cfa5686b9efddc4dafbfb06aebd6547, type: 3}
   mainMusicClip: {fileID: 8300000, guid: daee6aa710c639c4598c5fe21550d5be, type: 3}
-  masterVolume: 0.75
+  purchaseVolumePercent: 75
+  truckArriveVolumePercent: 75
+  boxPickVolumePercent: 75
+  boxPlaceVolumePercent: 75
+  newOrderVolumePercent: 75
+  orderFulfilledVolumePercent: 75
+  orderExpiredVolumePercent: 75
+  ambientVolumePercent: 75
+  uiOpenVolumePercent: 75
+  uiCloseVolumePercent: 75
+  uiTapVolumePercent: 75
+  menuMusicVolumePercent: 75
+  mainMusicVolumePercent: 75
 --- !u!4 &258485643
 Transform:
   m_ObjectHideFlags: 0
@@ -739,45 +755,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TitleScreen_Canvas
       objectReference: {fileID: 0}
-    - target: {fileID: 7597664377185647751, guid: 51553a159b1ed3c42b5d48409648792c, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8735019662945153870, guid: 51553a159b1ed3c42b5d48409648792c, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8735019662945153870, guid: 51553a159b1ed3c42b5d48409648792c, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8735019662945153870, guid: 51553a159b1ed3c42b5d48409648792c, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 2061571677}
-    - target: {fileID: 8735019662945153870, guid: 51553a159b1ed3c42b5d48409648792c, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 8735019662945153870, guid: 51553a159b1ed3c42b5d48409648792c, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: PlayGame
-      objectReference: {fileID: 0}
-    - target: {fileID: 8735019662945153870, guid: 51553a159b1ed3c42b5d48409648792c, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: TitleScreenController, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 8735019662945153870, guid: 51553a159b1ed3c42b5d48409648792c, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 7597664377185647751, guid: 51553a159b1ed3c42b5d48409648792c, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2061571677}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 51553a159b1ed3c42b5d48409648792c, type: 3}
 --- !u!1 &1452253837
 GameObject:
@@ -1029,23 +1010,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2061571672 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7597664377185647751, guid: 51553a159b1ed3c42b5d48409648792c, type: 3}
-  m_PrefabInstance: {fileID: 1373011530}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &2061571677
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2061571672}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e1c73c760fa989547858af2ea8c2c4da, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TitleScreenController
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
