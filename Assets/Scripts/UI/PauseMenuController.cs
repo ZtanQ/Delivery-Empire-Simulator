@@ -8,6 +8,7 @@ using UnityEditor;
 public class PauseMenuController : MonoBehaviour
 {
     [SerializeField] private GameObject pauseMenu;
+    [SerializeField] private GameObject settingsPanel;
 
     public void OpenPauseMenu()
     {
@@ -21,6 +22,18 @@ public class PauseMenuController : MonoBehaviour
         pauseMenu.SetActive(false);
         Time.timeScale = 1f;
         MGR_Audio.SetPauseMusic(false);
+    }
+
+    public void OpenSettings()
+    {
+        pauseMenu.SetActive(false);
+        settingsPanel.SetActive(true);
+    }
+
+    public void CloseSettings()
+    {
+        settingsPanel.SetActive(false);
+        pauseMenu.SetActive(true);
     }
 
     public void SaveGame()
