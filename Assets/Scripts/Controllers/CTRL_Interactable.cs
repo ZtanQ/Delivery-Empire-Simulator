@@ -27,14 +27,21 @@ public class CTRL_Interactable : MonoBehaviour
     private static readonly int BaseColourId = Shader.PropertyToID("_BaseColor");
     private static readonly int LegacyColourId = Shader.PropertyToID("_Color");
     [SerializeField, Range(0f, 1f)] private float _highlightTintStrength = 0.3f;
+    [Header("Pick Pop")]
+    [SerializeField, Min(0f)] private float _pickPopDuration = 0.15f;
+    [SerializeField, Min(1f)] private float _pickPopScale = 1.15f;
     private static readonly string[] BoxIndicatorNames = { "QuadTop", "QuadFront" };
 
     private readonly List<RendererHighlightState> _rendererStates =
         new List<RendererHighlightState>();
     private bool _isHighlighted;
+    private Vector3 _baseScale = Vector3.one;
+    private float _pickPopTimer = -1f;
+    private bool _wasHeldByPlayer;
 
     private void Awake()
     {
+        _baseScale = transform.localScale;
         bool isProductBox = GetComponent<CTRL_BoxContents>() != null;
         Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
 
@@ -173,5 +180,91 @@ public class CTRL_Interactable : MonoBehaviour
         }
 
         return false;
+    }
+
+    private void OnTransformParentChanged()
+    {
+        bool isHeldByPlayer =
+            _actionType == ActionType.PickUp &&
+            gameObject.activeInHierarchy &&
+            transform.parent != null &&
+            GetComponentInParent<CTRL_InteractionRaycast>() != null;
+
+        if (isHeldByPlayer && !_wasHeldByPlayer)
+        {
+            PlayPickPop();
+        }
+        else if (!isHeldByPlayer && _wasHeldByPlayer)
+        {
+            StopPickPop();
+        }
+
+        _wasHeldByPlayer = isHeldByPlayer;
+    }
+
+    private void OnDisable()
+    {
+        _wasHeldByPlayer = false;
+        StopPickPop();
+    }
+
+    private void Update()
+    {
+        if (_pickPopTimer < 0f)
+        {
+            return;
+        }
+
+        if (_pickPopDuration <= 0f)
+        {
+            StopPickPop();
+            return;
+        }
+
+        _pickPopTimer += Time.deltaTime;
+        float t = Mathf.Clamp01(_pickPopTimer / _pickPopDuration);
+        transform.localScale = _baseScale * EvaluatePopScale(t, _pickPopScale);
+
+        if (t >= 1f)
+        {
+            StopPickPop();
+        }
+    }
+
+    public void PlayPickPop()
+    {
+        if (_pickPopDuration <= 0f)
+        {
+            StopPickPop();
+            return;
+        }
+
+        _pickPopTimer = 0f;
+        transform.localScale = _baseScale;
+    }
+
+    private void StopPickPop()
+    {
+        if (_pickPopTimer >= 0f)
+        {
+            transform.localScale = _baseScale;
+        }
+
+        _pickPopTimer = -1f;
+    }
+
+    private static float EvaluatePopScale(float t, float peakScale)
+    {
+        const float peakTime = 0.35f;
+        if (t < peakTime)
+        {
+            float up = t / peakTime;
+            float easedUp = 1f - (1f - up) * (1f - up);
+            return Mathf.LerpUnclamped(1f, peakScale, easedUp);
+        }
+
+        float down = (t - peakTime) / (1f - peakTime);
+        float easedDown = down * down * (3f - 2f * down);
+        return Mathf.LerpUnclamped(peakScale, 1f, easedDown);
     }
 }
