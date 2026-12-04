@@ -42,6 +42,18 @@ public class ShelfStockVisual : MonoBehaviour
     [SerializeField, Min(0f)] private float categoryLabelFrontOffset = 0.6f;
     [SerializeField] private Vector2 categoryLabelSize = new Vector2(2.4f, 0.45f);
 
+    [Header("Placement Pop")]
+    [SerializeField, Min(0f)] private float placePopDuration = 0.15f;
+    [SerializeField, Min(1f)] private float placePopScale = 1.18f;
+
+    private struct ActivePop
+    {
+        public GameObject prop;
+        public Vector3 baseScale;
+        public float startScale;
+        public float timer;
+    }
+
     private readonly Dictionary<DATA_ProductSO, List<GameObject>> pools =
         new Dictionary<DATA_ProductSO, List<GameObject>>();
 
@@ -54,12 +66,21 @@ public class ShelfStockVisual : MonoBehaviour
     private readonly List<DATA_ProductSO> orderedProducts =
         new List<DATA_ProductSO>();
 
+    private readonly Dictionary<DATA_ProductSO, int> lastVisibleUnits =
+        new Dictionary<DATA_ProductSO, int>();
+
+    private readonly Dictionary<DATA_ProductSO, int> lastTotalUnits =
+        new Dictionary<DATA_ProductSO, int>();
+
+    private readonly List<ActivePop> activePops = new List<ActivePop>(16);
+
     private TextMeshPro categoryLabel;
     private Vector3 categoryLabelScale = Vector3.one;
     private float categoryPulseTimer = -1f;
     private const float CategoryPulseSeconds = 1.6f;
     private Renderer shelfRenderer;
     private bool poolReady;
+    private bool hasInitialVisuals;
 
     private void Awake()
     {
@@ -80,6 +101,7 @@ public class ShelfStockVisual : MonoBehaviour
     {
         MGR_Inventory.OnShelfUpdated -= HandleShelfUpdated;
         CTRL_InteractionRaycast.OnWrongShelf -= HandleWrongShelf;
+        ClearActivePops();
     }
 
     // The player tried a box on the wrong shelf: if this is the right one,
@@ -98,6 +120,8 @@ public class ShelfStockVisual : MonoBehaviour
 
     private void LateUpdate()
     {
+        UpdatePlacePops();
+
         if (categoryLabel == null || Camera.main == null)
             return;
 
@@ -255,6 +279,16 @@ public class ShelfStockVisual : MonoBehaviour
                 0,
                 inventory.GetShelfProductUnits(shelf.ShelfID, product));
 
+            int previousVisibleUnits =
+                lastVisibleUnits.TryGetValue(product, out int prevVisible)
+                    ? prevVisible
+                    : 0;
+
+            int previousTotalUnits =
+                lastTotalUnits.TryGetValue(product, out int prevTotal)
+                    ? prevTotal
+                    : 0;
+
             // No stock: hide all pooled props and move to the next product.
             if (productUnits == 0)
             {
@@ -264,11 +298,19 @@ public class ShelfStockVisual : MonoBehaviour
                         pooledProp.SetActive(false);
                 }
 
+                RemoveProductPops(productPool);
+                lastVisibleUnits[product] = 0;
+                lastTotalUnits[product] = 0;
+
                 continue;
             }
 
             if (productPool.Count == 0)
+            {
+                lastVisibleUnits[product] = 0;
+                lastTotalUnits[product] = productUnits;
                 continue;
+            }
 
             // Use the first pooled prop to calculate the product's visual dimensions.
             GameObject sampleProp = productPool[0];
@@ -294,6 +336,10 @@ public class ShelfStockVisual : MonoBehaviour
                     if (pooledProp != null)
                         pooledProp.SetActive(false);
                 }
+
+                RemoveProductPops(productPool);
+                lastVisibleUnits[product] = 0;
+                lastTotalUnits[product] = productUnits;
 
                 continue;
             }
@@ -341,7 +387,10 @@ public class ShelfStockVisual : MonoBehaviour
                 prop.SetActive(show);
 
                 if (!show)
+                {
+                    RemoveActivePop(prop);
                     continue;
+                }
 
                 prop.transform.rotation = Quaternion.identity;
 
@@ -359,6 +408,7 @@ public class ShelfStockVisual : MonoBehaviour
                         $"ShelfStockVisual: No renderer bounds found for {product.name}.",
                         prop);
 
+                    RemoveActivePop(prop);
                     continue;
                 }
 
@@ -366,6 +416,7 @@ public class ShelfStockVisual : MonoBehaviour
                 if (i >= maxVisibleUnits)
                 {
                     prop.SetActive(false);
+                    RemoveActivePop(prop);
                     continue;
                 }
 
@@ -424,8 +475,161 @@ public class ShelfStockVisual : MonoBehaviour
                     prop.transform.position +=
                         targetCenter - currentBounds.center;
                 }
+
+                Vector3 targetBaseScale = prop.transform.localScale;
+                if (hasInitialVisuals && i >= previousVisibleUnits)
+                {
+                    StartPropPop(prop, targetBaseScale, 0.7f);
+                }
+                else if (hasInitialVisuals &&
+                         previousVisibleUnits >= maxVisibleUnits &&
+                         productUnits > previousTotalUnits)
+                {
+                    StartPropPop(prop, targetBaseScale, 1f);
+                }
+                else if (TryGetActivePopIndex(prop, out int popIndex))
+                {
+                    ActivePop activePop = activePops[popIndex];
+                    activePop.baseScale = targetBaseScale;
+                    activePops[popIndex] = activePop;
+                    float t = placePopDuration > 0f
+                        ? Mathf.Clamp01(activePop.timer / placePopDuration)
+                        : 1f;
+                    prop.transform.localScale =
+                        targetBaseScale * EvaluatePopScale(t, activePop.startScale, placePopScale);
+                }
+            }
+
+            lastVisibleUnits[product] = Mathf.Min(productUnits, maxVisibleUnits);
+            lastTotalUnits[product] = productUnits;
+        }
+
+        hasInitialVisuals = true;
+    }
+
+    private void UpdatePlacePops()
+    {
+        if (activePops.Count == 0)
+            return;
+
+        float dt = Time.deltaTime;
+        for (int i = activePops.Count - 1; i >= 0; i--)
+        {
+            ActivePop pop = activePops[i];
+            if (pop.prop == null || !pop.prop.activeSelf || placePopDuration <= 0f)
+            {
+                if (pop.prop != null)
+                    pop.prop.transform.localScale = pop.baseScale;
+
+                activePops.RemoveAt(i);
+                continue;
+            }
+
+            pop.timer += dt;
+            float t = Mathf.Clamp01(pop.timer / placePopDuration);
+            pop.prop.transform.localScale =
+                pop.baseScale * EvaluatePopScale(t, pop.startScale, placePopScale);
+
+            if (t >= 1f)
+            {
+                pop.prop.transform.localScale = pop.baseScale;
+                activePops.RemoveAt(i);
+            }
+            else
+            {
+                activePops[i] = pop;
             }
         }
+    }
+
+    private void StartPropPop(GameObject prop, Vector3 baseScale, float startScale)
+    {
+        if (prop == null || placePopDuration <= 0f)
+            return;
+
+        prop.transform.localScale = baseScale * startScale;
+
+        if (TryGetActivePopIndex(prop, out int existingIndex))
+        {
+            ActivePop pop = activePops[existingIndex];
+            pop.baseScale = baseScale;
+            pop.startScale = startScale;
+            pop.timer = 0f;
+            activePops[existingIndex] = pop;
+            return;
+        }
+
+        activePops.Add(new ActivePop
+        {
+            prop = prop,
+            baseScale = baseScale,
+            startScale = startScale,
+            timer = 0f
+        });
+    }
+
+    private void RemoveProductPops(List<GameObject> productPool)
+    {
+        if (productPool == null || activePops.Count == 0)
+            return;
+
+        for (int i = 0; i < productPool.Count; i++)
+        {
+            RemoveActivePop(productPool[i]);
+        }
+    }
+
+    private void RemoveActivePop(GameObject prop)
+    {
+        if (prop == null || activePops.Count == 0)
+            return;
+
+        if (TryGetActivePopIndex(prop, out int index))
+        {
+            activePops.RemoveAt(index);
+        }
+    }
+
+    private bool TryGetActivePopIndex(GameObject prop, out int index)
+    {
+        for (int i = 0; i < activePops.Count; i++)
+        {
+            if (activePops[i].prop == prop)
+            {
+                index = i;
+                return true;
+            }
+        }
+
+        index = -1;
+        return false;
+    }
+
+    private void ClearActivePops()
+    {
+        for (int i = 0; i < activePops.Count; i++)
+        {
+            ActivePop pop = activePops[i];
+            if (pop.prop != null)
+                pop.prop.transform.localScale = pop.baseScale;
+        }
+
+        activePops.Clear();
+    }
+
+    private static float EvaluatePopScale(float t, float startScale, float peakScale)
+    {
+        const float peakTime = 0.4f;
+        if (t < peakTime)
+        {
+            float up = t / peakTime;
+            float easedUp = 1f - (1f - up) * (1f - up);
+            return Mathf.LerpUnclamped(startScale, peakScale, easedUp);
+        }
+
+        float down = (t - peakTime) / (1f - peakTime);
+        float easedDown = down * down * (3f - 2f * down);
+        return Mathf.LerpUnclamped(peakScale, 1f, easedDown);
     }
 
     private float GetProjectedExtent(Bounds bounds, Vector3 axis)

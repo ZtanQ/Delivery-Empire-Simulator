@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Truck body motion: a soft settle bounce when the truck stops at the dock,
-// a small engine idle while parked and a light bump while driving.
+// Truck body motion: a soft settle bounce when the truck stops at the dock
+// and a light bump while driving. No continuous idle shake while parked so
+// the truck stays visually stable during unloading.
 // Only the model parts move (vertical offset); CargoSpawnPoint and the boxes
 // stay where CTRL_TruckDelivery puts them, so picking up boxes is not affected.
 public class FX_TruckSuspension : MonoBehaviour
@@ -15,7 +16,7 @@ public class FX_TruckSuspension : MonoBehaviour
     [SerializeField] private float settleDamping = 3.5f;
 
     [Header("Engine idle while parked")]
-    [SerializeField] private float idleAmplitude = 0.006f;
+    [SerializeField, Min(0f)] private float idleAmplitude = 0f;
     [SerializeField] private float idleFrequency = 7f;
 
     [Header("Driving")]
@@ -29,6 +30,9 @@ public class FX_TruckSuspension : MonoBehaviour
     private Vector3 lastPosition;
     private bool wasMoving;
     private float settleTimer = -1f;
+    private float settleStartOffset;
+    private float currentOffset;
+    private bool isAtRest = true;
 
     private void Start()
     {
@@ -55,33 +59,45 @@ public class FX_TruckSuspension : MonoBehaviour
 
         bool moving = speed > movingSpeed;
         if (wasMoving && !moving)
+        {
             settleTimer = 0f;
+            settleStartOffset = currentOffset;
+        }
         wasMoving = moving;
 
-        float offset;
+        float offset = 0f;
         if (moving)
         {
             offset = Mathf.Sin(Time.time * driveFrequency * 2f * Mathf.PI) * driveAmplitude;
         }
         else
         {
-            offset = Mathf.Sin(Time.time * idleFrequency * 2f * Mathf.PI) * idleAmplitude;
+            if (idleAmplitude > 0f)
+                offset = Mathf.Sin(Time.time * idleFrequency * 2f * Mathf.PI) * idleAmplitude;
 
             if (settleTimer >= 0f)
             {
                 settleTimer += dt;
                 float decay = Mathf.Exp(-settleDamping * settleTimer);
-                offset += -settleDrop * decay * Mathf.Cos(settleTimer * settleFrequency * 2f * Mathf.PI);
+                offset += settleStartOffset * decay -
+                          settleDrop * decay * Mathf.Sin(settleTimer * settleFrequency * 2f * Mathf.PI);
 
                 if (decay < 0.01f)
                     settleTimer = -1f;
             }
         }
 
+        currentOffset = offset;
+
+        if (currentOffset == 0f && isAtRest)
+            return;
+
+        isAtRest = currentOffset == 0f;
+
         for (int i = 0; i < parts.Count; i++)
         {
             if (parts[i] != null)
-                parts[i].localPosition = restPositions[i] + Vector3.up * offset;
+                parts[i].localPosition = restPositions[i] + Vector3.up * currentOffset;
         }
     }
 }

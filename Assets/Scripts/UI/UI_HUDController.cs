@@ -25,6 +25,9 @@ public class UI_HUDController : MonoBehaviour
     [SerializeField] private float feedbackMoveDistance = 30f;
     [SerializeField] private int feedbackPoolSize = 3;
 
+    [Header("Cash Roll")]
+    [SerializeField, Min(0f)] private float cashRollDuration = 0.4f;
+
     private FeedbackItem[] cashFeedbackPool;
     private FeedbackItem[] ratingFeedbackPool;
 
@@ -35,6 +38,13 @@ public class UI_HUDController : MonoBehaviour
 
     private bool pendingRatingFeedback;
     private float pendingRatingDelta;
+
+    private readonly char[] cashChars = new char[32];
+    private bool hasDisplayedCash;
+    private int displayedCash;
+    private int rollStartCash;
+    private int rollTargetCash;
+    private float cashRollTimer = -1f;
 
     private class FeedbackItem
     {
@@ -120,14 +130,116 @@ public class UI_HUDController : MonoBehaviour
 
     public void SetCash(int cash)
     {
-        if (cashText != null)
+        cashRollTimer = -1f;
+        rollStartCash = cash;
+        rollTargetCash = cash;
+        hasDisplayedCash = true;
+        ApplyCashDisplay(cash);
+    }
+
+    private void Update()
+    {
+        if (cashRollTimer < 0f)
+            return;
+
+        if (cashRollDuration <= 0f)
         {
-            cashText.text = "$" +
-                (cash / 100f).ToString(
-                    "N2",
-                    CultureInfo.InvariantCulture
-                );
+            SetCash(rollTargetCash);
+            return;
         }
+
+        cashRollTimer += Time.unscaledDeltaTime;
+        float t = Mathf.Clamp01(cashRollTimer / cashRollDuration);
+        float inv = 1f - t;
+        float eased = 1f - inv * inv * inv;
+
+        int nextCash = t >= 1f
+            ? rollTargetCash
+            : (int)System.Math.Round(
+                rollStartCash + (rollTargetCash - rollStartCash) * (double)eased
+            );
+
+        if (nextCash != displayedCash)
+            ApplyCashDisplay(nextCash);
+
+        if (t >= 1f)
+            cashRollTimer = -1f;
+    }
+
+    private void StartCashRoll(int targetCash)
+    {
+        if (!hasDisplayedCash || cashRollDuration <= 0f)
+        {
+            SetCash(targetCash);
+            return;
+        }
+
+        if (cashRollTimer >= 0f && targetCash == rollTargetCash)
+            return;
+
+        if (cashRollTimer < 0f && targetCash == displayedCash)
+            return;
+
+        rollStartCash = displayedCash;
+        rollTargetCash = targetCash;
+        cashRollTimer = 0f;
+    }
+
+    private void ApplyCashDisplay(int cash)
+    {
+        displayedCash = cash;
+
+        if (cashText == null)
+            return;
+
+        int index = 0;
+        cashChars[index++] = '$';
+
+        bool negative = cash < 0;
+        long absCents = negative ? -(long)cash : cash;
+
+        if (negative)
+            cashChars[index++] = '-';
+
+        long dollars = absCents / 100;
+        int cents = (int)(absCents % 100);
+
+        if (dollars == 0)
+        {
+            cashChars[index++] = '0';
+        }
+        else
+        {
+            int dollarStart = index;
+            int digitCount = 0;
+
+            while (dollars > 0)
+            {
+                if (digitCount > 0 && digitCount % 3 == 0)
+                    cashChars[index++] = ',';
+
+                cashChars[index++] = (char)('0' + (dollars % 10));
+                dollars /= 10;
+                digitCount++;
+            }
+
+            int left = dollarStart;
+            int right = index - 1;
+            while (left < right)
+            {
+                char temp = cashChars[left];
+                cashChars[left] = cashChars[right];
+                cashChars[right] = temp;
+                left++;
+                right--;
+            }
+        }
+
+        cashChars[index++] = '.';
+        cashChars[index++] = (char)('0' + (cents / 10));
+        cashChars[index++] = (char)('0' + (cents % 10));
+
+        cashText.SetCharArray(cashChars, 0, index);
     }
 
     public void SetRating(float rating)
@@ -160,7 +272,12 @@ public class UI_HUDController : MonoBehaviour
 
         SetLevel(currentLevel);
         UpdateXPDisplay(currentXP, currentLevel);
-        SetCash(MGR_Game.Instance.CurrentCash);
+
+        if (!hasDisplayedCash)
+            SetCash(MGR_Game.Instance.CurrentCash);
+        else if (MGR_Game.Instance.CurrentCash != displayedCash)
+            StartCashRoll(MGR_Game.Instance.CurrentCash);
+
         SetRating(lastKnownRating);
     }
 
@@ -175,6 +292,9 @@ public class UI_HUDController : MonoBehaviour
 
         StopFeedbackPool(cashFeedbackPool);
         StopFeedbackPool(ratingFeedbackPool);
+
+        if (cashRollTimer >= 0f || (hasDisplayedCash && displayedCash != rollTargetCash))
+            SetCash(rollTargetCash);
 
         pendingRatingFeedback = false;
         pendingRatingDelta = 0f;
@@ -204,7 +324,7 @@ public class UI_HUDController : MonoBehaviour
 
     private void HandleCashChanged(int newCash, int delta)
     {
-        SetCash(newCash);
+        StartCashRoll(newCash);
     }
 
     private void HandleXPChanged(int newXP, int currentLevel)
