@@ -37,6 +37,8 @@ public class MGR_Game : Manager<MGR_Game>
     public static event Action<int> OnLevelUp;
     public static event Action OnDayTick;
     public static event Action<float> OnRatingChanged;
+    public static event Action<float, float> OnRatingDeltaChanged;
+    public static event Action<OrderData, int, float> OnOrderFeedbackReady;
 
     public static event Action<SupplierOrder> OnSupplierOrderCreated;
     public static event Action<PurchaseResult> OnPurchaseRejected;
@@ -252,12 +254,21 @@ public class MGR_Game : Manager<MGR_Game>
             0.02f +
             (5.0f - currentRating) * 0.03f;
 
+        float previousRating = currentRating;
+
         currentRating += ratingIncrease;
 
         ClampRating();
 
-        OnRatingChanged?.Invoke(
-            currentRating
+        float actualDelta = currentRating - previousRating;
+
+        OnRatingChanged?.Invoke(currentRating);
+        OnRatingDeltaChanged?.Invoke(currentRating, actualDelta);
+
+        OnOrderFeedbackReady?.Invoke(
+            order,
+            Mathf.RoundToInt(order.CashReward),
+            actualDelta
         );
 
         Debug.Log(
@@ -268,25 +279,27 @@ public class MGR_Game : Manager<MGR_Game>
         );
     }
 
-    private void HandleOrderExpired(
-        OrderData order)
+    private void HandleOrderExpired(OrderData order)
     {
         if (order == null)
         {
             return;
         }
 
+        float previousRating = currentRating;
+
         currentRating -= 0.15f;
 
         ClampRating();
 
-        OnRatingChanged?.Invoke(
-            currentRating
-        );
+        float actualDelta = currentRating - previousRating;
+
+        OnRatingChanged?.Invoke(currentRating);
+        OnRatingDeltaChanged?.Invoke(currentRating, actualDelta);
 
         Debug.Log(
             $"Order {order.OrderID} expired. " +
-            $"Rating decreased by 0.15. " +
+            $"Rating decreased by {Mathf.Abs(actualDelta):F2}. " +
             $"Current rating: {currentRating:F2}"
         );
     }
