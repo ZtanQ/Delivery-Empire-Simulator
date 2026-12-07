@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -10,34 +11,72 @@ public class PauseMenuController : MonoBehaviour
     [SerializeField] private GameObject pauseMenu;
     [SerializeField] private GameObject settingsPanel;
 
+    private void Update()
+    {
+        if (settingsPanel != null &&
+            settingsPanel.activeSelf &&
+            Keyboard.current != null &&
+            Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            CloseSettings();
+        }
+    }
+
     public void OpenPauseMenu()
     {
-        pauseMenu.SetActive(true);
+        MGR_Audio.PlayUITap();
+
+        if (settingsPanel != null)
+            settingsPanel.SetActive(false);
+
+        if (pauseMenu != null)
+            pauseMenu.SetActive(true);
+
         Time.timeScale = 0f;
         MGR_Audio.SetPauseMusic(true);
     }
 
     public void ResumeGame()
     {
-        pauseMenu.SetActive(false);
+        MGR_Audio.PlayUITap();
+
+        if (settingsPanel != null)
+            settingsPanel.SetActive(false);
+
+        if (pauseMenu != null)
+            pauseMenu.SetActive(false);
+
         Time.timeScale = 1f;
         MGR_Audio.SetPauseMusic(false);
     }
 
     public void OpenSettings()
     {
-        pauseMenu.SetActive(false);
-        settingsPanel.SetActive(true);
+        MGR_Audio.PlayUITap();
+
+        if (pauseMenu != null)
+            pauseMenu.SetActive(false);
+
+        if (settingsPanel != null)
+            settingsPanel.SetActive(true);
     }
 
     public void CloseSettings()
     {
-        settingsPanel.SetActive(false);
-        pauseMenu.SetActive(true);
+        MGR_Audio.PlayUITap();
+        GameSettings.Save();
+
+        if (settingsPanel != null)
+            settingsPanel.SetActive(false);
+
+        if (pauseMenu != null)
+            pauseMenu.SetActive(true);
     }
 
     public void SaveGame()
     {
+        MGR_Audio.PlayUITap();
+
         if (MGR_Save.Instance != null)
         {
             MGR_Save.Instance.SaveGame();
@@ -53,6 +92,14 @@ public class PauseMenuController : MonoBehaviour
 
     public void QuitToTitle()
     {
+        MGR_Audio.PlayUITap();
+
+        if (settingsPanel != null)
+            settingsPanel.SetActive(false);
+
+        if (pauseMenu != null)
+            pauseMenu.SetActive(false);
+
         Time.timeScale = 1f;
 
         SaveGame();

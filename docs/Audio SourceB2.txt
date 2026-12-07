@@ -1,0 +1,310 @@
+
+1. MUS_Main.wav
+
+Source: Original music composed using virtual instruments and virtual audio samples.
+Processing: Composed, arranged, edited, layered and mixed in Reaper.
+
+Author: Mugilan Prabhu (Music & Sound Design).
+Creator: Mugilan Prabhu
+Licence: Own Composition
+
+1.1 MUS_Menu.wav
+
+Source: Original music composed using virtual instruments and virtual audio samples.
+Processing: Composed, arranged, edited, layered and mixed in Reaper.
+
+Author: Mugilan Prabhu (Music & Sound Design).
+Creator: Mugilan Prabhu
+Licence: Own Composition
+
+
+--------------------------------------------------
+
+2. UI_Tap.wav
+
+Source: Sound design created using multiple audio samples. Edited, layered, processed and mixed.
+
+Author: Mugilan Prabhu (Sound Design).
+
+Original Sample Sources:
+
+Sample 1: https://freesound.org/people/Qat/sounds/108335/
+Creator: freesound
+Licence: CC0
+
+Sample 2: https://freesound.org/people/LilMati/sounds/658266/
+Creator: freesound
+Licence: CC0
+
+Sample 3: https://freesound.org/people/florianreichelt/sounds/683099/
+Creator: freesound
+Licence: CC0
+--------------------------------------------------
+
+3. UI_Open.wav
+
+Source: Sound design created using multiple audio samples. Edited, layered, processed and mixed.
+
+Author: Mugilan Prabhu (Sound Design).
+
+Original Sample Sources:
+
+Sample 1: https://freesound.org/people/CAT-FOX_ALEX/sounds/878712/
+Creator: freesound
+Licence: CC0
+
+Sample 2: https://freesound.org/people/Troube/sounds/686543/
+Creator: freesound
+Licence: CC0
+
+Sample 3: https://freesound.org/people/Nightflame/sounds/422516/
+Creator: freesound
+Licence: CC0
+--------------------------------------------------
+
+4. UI_Close.wav
+
+Source: Sound design created using multiple audio samples. Edited, layered, processed and mixed.
+
+Author: Mugilan Prabhu (Sound Design).
+
+Original Sample Sources:
+
+Sample 1: https://freesound.org/people/JeffPearson/sounds/849839/
+Creator: freesound
+Licence: CC0
+
+Sample 2: https://freesound.org/people/Qvantor/sounds/878254/
+Creator: freesound
+Licence: CC0
+
+Sample 3: https://freesound.org/people/Breviceps/sounds/583079/
+Creator: freesound
+Licence: CC0
+
+Sample 4: https://freesound.org/people/LilMati/sounds/702806/
+Creator: freesound
+Licence: CC0
+--------------------------------------------------
+
+5. SFX_Cash.wav
+
+Source: Sound design created using multiple audio samples. Edited, layered, processed and mixed.
+
+Author: Mugilan Prabhu (Sound Design).
+
+Original Sample Sources:
+
+Sample 1: https://freesound.org/people/Qvantor/sounds/878619/
+Creator: freesound
+Licence: CC0
+
+Sample 2: https://freesound.org/people/boynet/sounds/877910/
+Creator: freesound
+Licence: CC0
+
+Sample 3: https://freesound.org/people/modusmogulus/sounds/789219/
+Creator: freesound
+Licence: CC0
+
+
+Sample 4: https://freesound.org/people/ganstmon/sounds/469323/
+Creator: freesound
+Licence: CC0
+--------------------------------------------------
+
+6. SFX_TruckHorn.wav
+
+Source: Sound design created using multiple audio samples. Edited, layered, processed and mixed.
+
+Author: Mugilan Prabhu (Sound Design).
+
+Original Sample Sources:
+
+Sample 1: https://freesound.org/people/kyles/sounds/450820/
+Creator: freesound
+Licence: CC0
+
+Sample 2: https://freesound.org/people/kyles/sounds/451697/
+Creator: freesound
+Licence: CC0
+
+--------------------------------------------------
+
+7. SFX_RiderLeave.wav
+
+Source: Sound design created using multiple audio samples. Edited, layered, processed and mixed.
+
+Author: Mugilan Prabhu (Sound Design).
+
+Original Sample Sources:
+
+Sample 1: https://freesound.org/people/TeamEnFil/sounds/715181/
+Creator: freesound
+Licence: CC0
+
+Sample 2: https://freesound.org/people/kyles/sounds/450038/
+Creator: freesound
+Licence: CC0
+
+Sample 3: https://freesound.org/people/Debsound/sounds/391747/
+Creator: freesound
+Licence: CC0
+
+Sample 4: https://freesound.org/people/3bagbrew/sounds/574322/ 
+Creator: freesound
+Licence: CC0
+--------------------------------------------------
+
+8. SFX_LevelUp.wav
+
+Source: Sound design created using multiple audio samples. Edited, layered, processed and mixed.
+
+Author: Mugilan Prabhu (Sound Design).
+
+Original Sample Sources:
+
+Sample 1: https://freesound.org/people/SimonBay/sounds/439889/
+Creator: freesound
+Licence: CC0
+
+Sample 2: https://freesound.org/people/TommasoMotteran/sounds/854025/
+Creator: freesound
+Licence: CC0
+
+Sample 3: https://freesound.org/people/komit.wav/sounds/402295/
+Creator: freesound
+Licence: CC0
+--------------------------------------------------
+
+9. SFX_StockWarning.wav
+
+Source: Sound design created using multiple audio samples. Edited, layered, processed and mixed.
+
+Author: Mugilan Prabhu (Sound Design).
+
+Original Sample Sources:
+
+Sample 1: https://freesound.org/people/cj_ascoli/sounds/444362/
+Creator: freesound
+Licence: CC0
+
+Sample 2: https://freesound.org/people/houbi-game/sounds/696600/
+Creator: freesound
+Licence: CC0
+
+Sample 3: https://freesound.org/people/Qvantor/sounds/878325/
+Creator: freesound
+Licence: CC0
+
+
+--------------------------------------------------
+
+10. SFX_ShiftStart.wav
+
+Source: Sound design created using multiple audio samples. Edited, layered, processed and mixed.
+
+Author: Mugilan Prabhu (Sound Design).
+
+Original Sample Sources:
+
+Sample 1: https://freesound.org/people/wobesound/sounds/488371/
+Creator: freesound
+Licence: CC0
+
+Sample 2: https://freesound.org/people/Valerie-Vivegnis/sounds/864397/
+Creator: freesound
+Licence: CC0
+
+Sample 3: https://freesound.org/people/Sadiquecat/sounds/795492/
+Creator: freesound
+Licence: CC0
+
+--------------------------------------------------
+
+11. SFX_ShiftWin.wav
+
+Source: Sound design created using multiple audio samples. Edited, layered, processed and mixed.
+
+Author: Mugilan Prabhu (Sound Design).
+
+Original Sample Sources:
+
+Sample 1: https://freesound.org/people/Mihacappy/sounds/844146/
+Creator: freesound
+Licence: CC0
+
+Sample 2: https://freesound.org/people/Jerimee/sounds/720945/
+Creator: freesound
+Licence: CC0
+
+Sample 3: https://freesound.org/people/miksmusic/sounds/497710/
+Creator: freesound
+Licence: CC0
+
+Sample 4: https://freesound.org/people/qubodup/sounds/827664/ 
+Creator: freesound
+Licence: CC0
+
+--------------------------------------------------
+
+12. SFX_ShiftFail.wav
+
+Source: Sound design created using multiple audio samples. Edited, layered, processed and mixed.
+
+Author: Mugilan Prabhu (Sound Design).
+
+Original Sample Sources:
+
+Sample 1: https://freesound.org/people/EilasSFX/sounds/653813/
+Creator: freesound
+Licence: CC0
+
+Sample 2: https://freesound.org/people/original_sound/sounds/372201/
+Creator: freesound
+Licence: CC0
+
+Sample 3: https://freesound.org/people/TheMrAngelGames584/sounds/674824/
+Creator: freesound
+Licence: CC0
+
+Sample 4: https://freesound.org/people/Autistic%20Lucario/sounds/142608/
+Creator: freesound
+Licence: CC0
+
+Sample 5: https://freesound.org/people/LittleRainySeasons/sounds/342218/
+Creator: freesound
+Licence: CC0
+--------------------------------------------------
+
+13. SFX_ContractWin.wav
+
+Source: Sound design created using multiple audio samples. Edited, layered, processed and mixed.
+
+Author: Mugilan Prabhu (Sound Design).
+
+Original Sample Sources:
+
+Sample 1: https://freesound.org/people/Johnmode/sounds/860886/
+Creator: freesound
+Licence: CC0
+
+Sample 2: https://freesound.org/people/LittleRobotSoundFactory/sounds/274182/
+Creator: freesound
+Licence: CC0
+
+Sample 3: https://freesound.org/people/jugraf/sounds/370209/
+Creator: freesound
+Licence: CC0
+
+Sample 4: https://freesound.org/people/rocketpancake/sounds/582970/
+Creator: freesound
+Licence: CC0
+
+
+Sample 5: https://freesound.org/people/LittleRobotSoundFactory/sounds/270404/
+Creator: freesound
+Licence: CC0
+--------------------------------------------------
+
+Final Sound Design: Mugilan Prabhu
