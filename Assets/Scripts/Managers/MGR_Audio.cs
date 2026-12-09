@@ -21,6 +21,12 @@ public class MGR_Audio : Manager<MGR_Audio>
     [Tooltip("SFX_LevelUp (Mugilan, sound batch 2). Empty: the order success sound plays instead.")]
     [SerializeField] private AudioClip levelUpClip;
 
+    [Header("Shift")]
+    [SerializeField] private AudioClip shiftStartClip;
+    [SerializeField] private AudioClip shiftWinClip;
+    [SerializeField] private AudioClip contractWonClip;
+    [SerializeField] private AudioClip shiftFailClip;
+
     [Header("Ambient")]
     [SerializeField] private AudioClip ambientLoopClip;
 
@@ -48,6 +54,12 @@ public class MGR_Audio : Manager<MGR_Audio>
     [Header("Music Volume (%)")]
     [SerializeField, Range(0f, 100f)] private float menuMusicVolumePercent = 75f;
     [SerializeField, Range(0f, 100f)] private float mainMusicVolumePercent = 75f;
+
+    [Header("Shift Volume (%)")]
+    [SerializeField, Range(0f, 100f)] private float shiftStartVolumePercent = 75f;
+    [SerializeField, Range(0f, 100f)] private float shiftWinVolumePercent = 75f;
+    [SerializeField, Range(0f, 100f)] private float contractWonVolumePercent = 75f;
+    [SerializeField, Range(0f, 100f)] private float shiftFailVolumePercent = 75f;
 
     private readonly Dictionary<string, int> _lastShelfQuantities =
         new Dictionary<string, int>();
@@ -358,6 +370,50 @@ public class MGR_Audio : Manager<MGR_Audio>
             : Instance.orderFulfilledClip;
 
         Instance.PlaySfx(clip, Instance.orderFulfilledVolumePercent);
+    }
+
+    public static void PlayShiftStart()
+    {
+        if (Instance == null)
+            return;
+
+        if (Instance.shiftStartClip != null)
+            Instance.PlaySfx(Instance.shiftStartClip, Instance.shiftStartVolumePercent);
+        else
+            Instance.PlaySfx(Instance.uiTapClip, Instance.uiTapVolumePercent);
+    }
+
+    public static void PlayShiftSummary()
+    {
+        if (Instance == null)
+            return;
+
+        if (Instance.shiftWinClip != null)
+            Instance.PlaySfx(Instance.shiftWinClip, Instance.shiftWinVolumePercent);
+        else
+            Instance.PlaySfx(Instance.orderFulfilledClip, Instance.orderFulfilledVolumePercent);
+    }
+
+    public static void PlayContractWon()
+    {
+        if (Instance == null)
+            return;
+
+        if (Instance.contractWonClip != null)
+            Instance.PlaySfx(Instance.contractWonClip, Instance.contractWonVolumePercent);
+        else
+            PlayLevelUp();
+    }
+
+    public static void PlayShiftFailed()
+    {
+        if (Instance == null)
+            return;
+
+        if (Instance.shiftFailClip != null)
+            Instance.PlaySfx(Instance.shiftFailClip, Instance.shiftFailVolumePercent);
+        else
+            Instance.PlaySfx(Instance.orderExpiredClip, Instance.orderExpiredVolumePercent);
     }
 
     // Wrong shelf: reuses the order-fail sound until a dedicated error sound exists.

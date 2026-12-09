@@ -17,20 +17,36 @@ public class SettingsController : MonoBehaviour
     [Header("Vibration")]
     [SerializeField] private Toggle vibrationToggle;
 
-    private void Start()
+    private void Awake()
     {
-        masterSlider.SetValueWithoutNotify(GameSettings.Master);
-        musicSlider.SetValueWithoutNotify(GameSettings.Music);
-        sfxSlider.SetValueWithoutNotify(GameSettings.Sfx);
+        if (vibrationToggle != null)
+            vibrationToggle.onValueChanged.AddListener(SetVibration);
 
-        vibrationToggle.SetIsOnWithoutNotify(GameSettings.Vibration);
-        vibrationToggle.onValueChanged.AddListener(SetVibration);
+        if (masterSlider != null)
+            masterSlider.onValueChanged.AddListener(SetMasterVolume);
+
+        if (musicSlider != null)
+            musicSlider.onValueChanged.AddListener(SetMusicVolume);
+
+        if (sfxSlider != null)
+            sfxSlider.onValueChanged.AddListener(SetSfxVolume);
+    }
+
+    private void OnEnable()
+    {
+        if (masterSlider != null)
+            masterSlider.SetValueWithoutNotify(GameSettings.Master);
+
+        if (musicSlider != null)
+            musicSlider.SetValueWithoutNotify(GameSettings.Music);
+
+        if (sfxSlider != null)
+            sfxSlider.SetValueWithoutNotify(GameSettings.Sfx);
+
+        if (vibrationToggle != null)
+            vibrationToggle.SetIsOnWithoutNotify(GameSettings.Vibration);
 
         UpdatePercentages();
-
-        masterSlider.onValueChanged.AddListener(SetMasterVolume);
-        musicSlider.onValueChanged.AddListener(SetMusicVolume);
-        sfxSlider.onValueChanged.AddListener(SetSfxVolume);
     }
 
     private void SetMasterVolume(float value)

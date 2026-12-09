@@ -426,7 +426,11 @@ MonoBehaviour:
   uiOpenClip: {fileID: 8300000, guid: fa1d69ce2a3cba94a8cc82151dd24f36, type: 3}
   uiCloseClip: {fileID: 8300000, guid: 24c57d86f1171714bb43c5b6e48c68d4, type: 3}
   uiTapClip: {fileID: 8300000, guid: 5edc1f4a22ebfaa4ab9a708a83160dd1, type: 3}
-  levelUpClip: {fileID: 0}
+  levelUpClip: {fileID: 8300000, guid: aa4a69aae6a233e43841932071cfc5a5, type: 3}
+  shiftStartClip: {fileID: 8300000, guid: 62f2c4ef1c1b58c43b4c63e3b5a6fc79, type: 3}
+  shiftWinClip: {fileID: 8300000, guid: ad9f66948e011ea4ebb82de18e2eefe8, type: 3}
+  contractWonClip: {fileID: 8300000, guid: 92f058ec956306e4c911fb200cb1b44d, type: 3}
+  shiftFailClip: {fileID: 8300000, guid: 2d1f608bd9b998a4bb30b94c5e71bf8c, type: 3}
   ambientLoopClip: {fileID: 8300000, guid: 76b5e467e923abe489c0bfcaaec5ffdc, type: 3}
   menuMusicClip: {fileID: 8300000, guid: 3cfa5686b9efddc4dafbfb06aebd6547, type: 3}
   mainMusicClip: {fileID: 8300000, guid: daee6aa710c639c4598c5fe21550d5be, type: 3}
@@ -443,6 +447,10 @@ MonoBehaviour:
   uiTapVolumePercent: 75
   menuMusicVolumePercent: 75
   mainMusicVolumePercent: 75
+  shiftStartVolumePercent: 75
+  shiftWinVolumePercent: 75
+  contractWonVolumePercent: 75
+  shiftFailVolumePercent: 75
 --- !u!4 &258485643
 Transform:
   m_ObjectHideFlags: 0

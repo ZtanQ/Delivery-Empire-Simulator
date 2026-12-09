@@ -12,20 +12,24 @@ public class UI_ShiftNotifications : MonoBehaviour
 
     private void Awake()
     {
-        if (notificationText != null)
-            notificationText.gameObject.SetActive(false);
+        HideNotification();
     }
 
     private void OnEnable()
     {
         MGR_Shift.OnTargetReached += HandleTargetReached;
         MGR_Shift.OnEmergencyBox += HandleEmergencyBox;
+        MGR_Shift.OnShiftBriefing += HandleShiftBriefing;
+        MGR_Shift.OnShiftEnded += HandleShiftEnded;
     }
 
     private void OnDisable()
     {
         MGR_Shift.OnTargetReached -= HandleTargetReached;
         MGR_Shift.OnEmergencyBox -= HandleEmergencyBox;
+        MGR_Shift.OnShiftBriefing -= HandleShiftBriefing;
+        MGR_Shift.OnShiftEnded -= HandleShiftEnded;
+        HideNotification();
     }
 
     private void Update()
@@ -33,10 +37,10 @@ public class UI_ShiftNotifications : MonoBehaviour
         if (notificationText == null || !notificationText.gameObject.activeSelf)
             return;
 
-        notificationTimer -= Time.deltaTime;
+        notificationTimer -= Time.unscaledDeltaTime;
 
         if (notificationTimer <= 0f)
-            notificationText.gameObject.SetActive(false);
+            HideNotification();
     }
 
     private void HandleTargetReached(MGR_Shift shift)
@@ -52,6 +56,16 @@ public class UI_ShiftNotifications : MonoBehaviour
         );
     }
 
+    private void HandleShiftBriefing(MGR_Shift shift)
+    {
+        HideNotification();
+    }
+
+    private void HandleShiftEnded(MGR_Shift.ShiftResult result)
+    {
+        HideNotification();
+    }
+
     private void ShowNotification(string message, float duration)
     {
         if (notificationText == null)
@@ -60,5 +74,13 @@ public class UI_ShiftNotifications : MonoBehaviour
         notificationText.text = message;
         notificationTimer = duration;
         notificationText.gameObject.SetActive(true);
+    }
+
+    private void HideNotification()
+    {
+        notificationTimer = 0f;
+
+        if (notificationText != null)
+            notificationText.gameObject.SetActive(false);
     }
 }
